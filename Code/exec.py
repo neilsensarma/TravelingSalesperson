@@ -89,12 +89,14 @@ if __name__ == "__main__":
     dist_matrix = compute_distance_matrix(coords)
 
     if alg == "BF":
-        cost, tour = brute_force_solver(dist_matrix, cutoff)
+        tour = brute_force_solver(dist_matrix, cutoff)
 
     elif alg == "Approx":
-        cost, tour = approx_solver(dist_matrix)
+        tour = approx_solver(dist_matrix)
 
     elif alg == "LS":
-        cost, tour = local_search_solver(dist_matrix, cutoff, seed)
+        tour = local_search_solver(dist_matrix, cutoff, seed)
+
+    cost = sum(dist_matrix[tour[i]][tour[i+1]] for i in range(len(tour)-1))
     
     write_solution(instance, alg, cutoff, seed, cost, tour)

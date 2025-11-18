@@ -51,6 +51,4 @@ def approx_solver(dist_matrix):
 
     H.append(H[0])
 
-    total_cost = sum(dist_matrix[H[i]][H[i+1]] for i in range(len(H)-1))
-
-    return total_cost, H
+    return H

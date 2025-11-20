@@ -49,7 +49,7 @@ def read_tsp_file(filename):
 
     return coords
 
-def write_solution(instance, alg, cutoff, seed, cost, tour):
+def write_solution(instance, alg, cutoff, seed, cost, tour, runtime):
 
     outname = f"{instance}_{alg}_{cutoff}_{seed}.sol"
 
@@ -58,6 +58,7 @@ def write_solution(instance, alg, cutoff, seed, cost, tour):
     with open(outname, "w") as f:
         f.write(f"{cost}\n")
         f.write(",".join(route_1_based))
+        f.write(f"\n{runtime:.2f}")
 
     print(f"Solution saved to {outname}")
 
@@ -100,10 +101,10 @@ if __name__ == "__main__":
     elif alg == "LS":
         tour = local_search_solver(dist_matrix, cutoff, seed)
 
-    end_time = time.time()
+    runtime = time.time() - start_time
 
-    print(f"Runtime: {(end_time - start_time):.2f} seconds")
+    print(f"Runtime: {runtime:.2f} seconds")
 
     cost = sum(dist_matrix[tour[i]][tour[i+1]] for i in range(len(tour)-1))
     
-    write_solution(instance, alg, cutoff, seed, cost, tour)
+    write_solution(instance, alg, cutoff, seed, cost, tour, runtime)

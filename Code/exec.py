@@ -51,7 +51,9 @@ def read_tsp_file(filename):
 
 def write_solution(instance, alg, cutoff, seed, cost, tour, runtime):
 
-    outname = f"{instance}_{alg}_{cutoff}_{seed}.sol"
+    os.makedirs("Output", exist_ok=True)
+
+    outname = f"Output/{instance}_{alg}_{cutoff}_{seed}.sol"
 
     route_1_based = [str(v + 1) for v in tour] # convert to 1-based indexing
 

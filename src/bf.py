@@ -29,30 +29,31 @@ if __name__ == '__main__':
     start_time = time.time()
     
     data = read_file(input_file)
-    city_ids = [id[0] for id in data]
-    matrix = {c1: {c2: 0.0 for c2 in city_ids} for c1 in city_ids}
+    city_ids = list(range(len(data)))
+    #matrix = {c1: {c2: 0.0 for c2 in city_ids} for c1 in city_ids}
+    matrix = [[0 for _ in range(len(city_ids))] for _ in range(len(city_ids))]
     
     for i in range(len(data)-1):
         for j in range(i+1, len(data)):
             n1, n2 = data[i], data[j]
-            city1, city2 = n1[0], n2[0]
             distance = compute_euclidean_distance(n1, n2)
-            matrix[city1][city2] = distance
-            matrix[city2][city1] = distance
+            matrix[i][j] = distance
+            matrix[j][i] = distance
             
     shortest_distance = math.inf
     best_route = None
-    for i, perm in enumerate(permutations(city_ids[1:])):
+    for _, route in enumerate(permutations(city_ids)):
         if time.time() - start_time > break_time:
             break
-        current_route = ['1'] + list(perm)
+        current_route = list(route)
         current_distance = compute_distances(current_route, matrix)
         if current_distance < shortest_distance:
             shortest_distance = current_distance
             best_route = current_route
     final_distance = shortest_distance
-    final_route = best_route + ['1'] #close the loop
-    with open(f'{instance}.BF.sol', 'w') as f:
-        f.write(",".join(final_route)+'\n')
+    final_route_ = best_route + [best_route[0]] #close the loop
+    final_route = [i+1 for i in final_route_] #increment it so it matches the dataset
+    with open(f'{instance}.BF_2.sol', 'w') as f:
+        f.write(",".join(str(i) for i in final_route)+'\n')
         f.write(str(final_distance))
         

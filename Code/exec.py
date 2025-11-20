@@ -58,7 +58,7 @@ def write_solution(instance, alg, cutoff, seed, cost, tour, runtime):
     with open(outname, "w") as f:
         f.write(f"{cost}\n")
         f.write(",".join(route_1_based))
-        f.write(f"\n{runtime:.2f}")
+        f.write(f"\n{runtime:.6f}")
 
     print(f"Solution saved to {outname}")
 
@@ -103,7 +103,7 @@ if __name__ == "__main__":
 
     runtime = time.time() - start_time
 
-    print(f"Runtime: {runtime:.2f} seconds")
+    print(f"Runtime: {runtime:.6f} seconds")
 
     cost = sum(dist_matrix[tour[i]][tour[i+1]] for i in range(len(tour)-1))
     

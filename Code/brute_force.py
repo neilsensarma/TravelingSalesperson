@@ -8,12 +8,11 @@ def compute_distances(route, distance_matrix):
     distance_travelled+=distance_matrix[route[-1]][route[0]] #distance between the starting city and the last city
     return distance_travelled
 
-def brute_force_solver(dist_matrix, break_time):
+def brute_force_solver(dist_matrix, break_time, start_time):
 
     n = len(dist_matrix)
     cities = list(range(n)) 
 
-    start_time = time.time()
     shortest_distance = math.inf
     best_route = None
 

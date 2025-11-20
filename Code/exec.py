@@ -10,6 +10,7 @@ Handles:
 
 import argparse
 import os
+import time
 
 from brute_force import brute_force_solver
 from approx import approx_solver
@@ -50,7 +51,7 @@ def read_tsp_file(filename):
 
 def write_solution(instance, alg, cutoff, seed, cost, tour):
 
-    outname = f"{instance}_{alg}_{cutoff}_[{seed}].sol"
+    outname = f"{instance}_{alg}_{cutoff}_{seed}.sol"
 
     route_1_based = [str(v + 1) for v in tour] # convert to 1-based indexing
 
@@ -88,14 +89,20 @@ if __name__ == "__main__":
     coords = read_tsp_file(args.inst)
     dist_matrix = compute_distance_matrix(coords)
 
+    start_time = time.time()
+
     if alg == "BF":
-        tour = brute_force_solver(dist_matrix, cutoff)
+        tour = brute_force_solver(dist_matrix, cutoff, start_time)
 
     elif alg == "Approx":
         tour = approx_solver(dist_matrix)
 
     elif alg == "LS":
         tour = local_search_solver(dist_matrix, cutoff, seed)
+
+    end_time = time.time()
+
+    print(f"Runtime: {(end_time - start_time):.2f} seconds")
 
     cost = sum(dist_matrix[tour[i]][tour[i+1]] for i in range(len(tour)-1))
     

@@ -1,11 +1,27 @@
 """
 exec.py
-Main executable for the TSP project.
-Handles:
-    -inst <filename>
-    -alg  <BF | Approx | LS>
-    -time <cutoff_in_seconds>  
-    [-seed <random_seed>] 
+--------
+Main executable driver for the TSP project.
+
+This file handles:
+    - Reading TSP instance files in TSPLIB format
+    - Constructing the Euclidean distance matrix
+    - Running one of the following algorithms:
+        * BF     – Brute Force search with cutoff
+        * Approx – 2-approximation via MST preorder walk
+        * LS     – Local Search (randomized, requires seed)
+    - Timing algorithms
+    - Converting results into 1-based indexing
+    - Writing .sol output files in the required format
+
+Usage example:
+    python exec.py -inst DATA/Atlanta.tsp -alg Approx -time 600
+    python exec.py -inst DATA/Atlanta.tsp -alg LS -time 300 -seed 7
+
+Output:
+    A .sol file placed in the /Output directory following:
+        <instance>_<alg>_<cutoff>_<seed>.sol
+    Approx does not use seed, but placeholder "_None" is stored.
 """
 
 import argparse
@@ -21,6 +37,19 @@ from local_search import local_search_solver
 # -----------------------------------------------------
 
 def read_tsp_file(filename):
+    """
+    Parse a TSP file and extract coordinates.
+
+    Parameters
+    ----------
+    filename : str
+        Path to the TSP instance.
+
+    Returns
+    -------
+    coords : list of tuples
+        A list of (x, y) coordinates for each city, 0-based indexing.
+    """
     coords = []
     start_reading = False
 
@@ -28,18 +57,22 @@ def read_tsp_file(filename):
         for line in f:
             line = line.strip()
 
+            # DIMENSION tells how many cities exist
             if "DIMENSION" in line: 
                 number_of_cities = int(line.split()[-1]) 
                 coords = [None] * number_of_cities 
                 continue
-
+            
+            # Coordinates section begins
             if line == "NODE_COORD_SECTION":
                 start_reading = True
                 continue
-
+            
+            # Coordinates section ends
             if line == "EOF":
                 break
-
+            
+            # Read coordinate entries
             if start_reading:
                 parts = line.split()
                 idx = int(parts[0])
@@ -49,22 +82,20 @@ def read_tsp_file(filename):
 
     return coords
 
-def write_solution(instance, alg, cutoff, seed, cost, tour, runtime):
-
-    os.makedirs("Output", exist_ok=True)
-
-    outname = f"Output/{instance}_{alg}_{cutoff}_{seed}.sol"
-
-    route_1_based = [str(v + 1) for v in tour] # convert to 1-based indexing
-
-    with open(outname, "w") as f:
-        f.write(f"{cost}\n")
-        f.write(",".join(route_1_based))
-        f.write(f"\n{runtime:.6f}")
-
-    print(f"Solution saved to {outname}")
-
 def compute_distance_matrix(coords):
+    """
+    Construct a full Euclidean distance matrix.
+
+    Parameters
+    ----------
+    coords : list of tuples
+        Coordinates of all cities.
+
+    Returns
+    -------
+    dist : list of lists
+        NxN matrix of rounded Euclidean distances.
+    """
     n = len(coords)
     dist = [[0]*n for _ in range(n)]
     for i in range(n):
@@ -74,11 +105,54 @@ def compute_distance_matrix(coords):
             dist[j][i] = d
     return dist
 
+def write_solution(instance, alg, cutoff, seed, cost, tour, runtime):
+    """
+    Create a .sol file in the Output/ directory.
+
+    Parameters
+    ----------
+    instance : str
+        Instance name (e.g., "Atlanta").
+    alg : str
+        Algorithm used: "BF", "Approx", "LS".
+    cutoff : int
+        Given cutoff in seconds.
+    seed : int or None
+        Random seed (LS only).
+    cost : float
+        Total edge cost of the returned tour.
+    tour : list
+        The tour in 0-based indexing, ending where it started.
+    runtime : float
+        Total clock time of the algorithm.
+    """
+    # Create Output folder if missing
+    os.makedirs("Output", exist_ok=True)
+
+    # Correct filename patterns per algorithm
+    outname = f"Output/{instance}_{alg}_{cutoff}_{seed}.sol"
+
+    # Convert route to 1-based indexing as required
+    route_1_based = [str(v + 1) for v in tour]
+
+    # Write solution file
+    with open(outname, "w") as f:
+        f.write(f"{cost}\n")
+        f.write(",".join(route_1_based))
+        f.write(f"\n{runtime:.6f}")
+
+    print(f"Solution saved to {outname}")
+
 # -----------------------------------------------------
 # ---------------------- Main -------------------------
 # -----------------------------------------------------
 
 if __name__ == "__main__":
+    """
+    Parse arguments, execute the chosen algorithm, compute runtime,
+    and write solution files.
+    """
+
     parser = argparse.ArgumentParser()
     parser.add_argument("-inst", required=True, help="Input TSP filename", metavar="<filename>")
     parser.add_argument("-alg", required=True,  choices=["BF", "Approx", "LS"], help="Algorithm: BF | Approx | LS")
@@ -87,11 +161,14 @@ if __name__ == "__main__":
 
     args = parser.parse_args()
 
+    # Extracted info
     instance, alg, cutoff, seed = os.path.basename(args.inst).split(".")[0], args.alg, args.time, args.seed
 
+    # Read and build problem data
     coords = read_tsp_file(args.inst)
     dist_matrix = compute_distance_matrix(coords)
 
+    # Time the chosen algorithm
     start_time = time.time()
 
     if alg == "BF":
@@ -107,6 +184,8 @@ if __name__ == "__main__":
 
     print(f"Runtime: {runtime:.6f} seconds")
 
+    # Compute final cost (tour ends with start city)
     cost = sum(dist_matrix[tour[i]][tour[i+1]] for i in range(len(tour)-1))
     
+    # Save .sol file
     write_solution(instance, alg, cutoff, seed, cost, tour, runtime)

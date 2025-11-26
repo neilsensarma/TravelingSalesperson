@@ -1,3 +1,7 @@
+'''
+this is the solver that implements the brute force algorithm for TSP.
+'''
+
 import math, time
 from itertools import permutations
 
